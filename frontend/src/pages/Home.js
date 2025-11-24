@@ -43,6 +43,7 @@ function Home() {
         `${API}/names/generate`,
         {
           birthday,
+          birth_time: birthTime,
           calendar_type: calendarType,
           name_type: nameType
         },
