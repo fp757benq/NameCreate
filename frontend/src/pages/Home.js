@@ -161,6 +161,21 @@ function Home() {
                   />
                 </div>
 
+                {/* Birth Time Input */}
+                <div className="space-y-2">
+                  <Label htmlFor="birthTime">出生时间</Label>
+                  <Input
+                    id="birthTime"
+                    type="time"
+                    value={birthTime}
+                    onChange={(e) => setBirthTime(e.target.value)}
+                    data-testid="birth-time-input"
+                  />
+                  <p className="text-xs text-gray-500">
+                    💡 准确的时辰对八字计算很重要。如不确定，可选择中午12:00
+                  </p>
+                </div>
+
                 {/* Calendar Type */}
                 <div className="space-y-2">
                   <Label>历法类型</Label>
