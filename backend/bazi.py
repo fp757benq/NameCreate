@@ -255,7 +255,7 @@ async def generate_names(name_request: NameRequest, request: Request, user: Opti
     history = NameHistory(
         user_id=user.id if user else None,
         ip_address=get_client_ip(request) if not user else None,
-        birthday=name_request.birthday,
+        birthday=f"{name_request.birthday} {name_request.birth_time}",
         calendar_type=name_request.calendar_type,
         name_type=name_request.name_type,
         bazi=bazi_info['bazi'],
