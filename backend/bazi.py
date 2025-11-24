@@ -104,7 +104,12 @@ async def generate_names_with_ai(bazi_info: dict, name_type: str, count: int = 2
         
         user_prompt = f"""请根据以下八字信息推荐{count}个合适的中文名字：
 
-八字：{bazi_info['bazi']}
+完整八字：{bazi_info['bazi']}
+年柱：{bazi_info['year_pillar']}
+月柱：{bazi_info['month_pillar']}
+日柱：{bazi_info['day_pillar']}
+时柱：{bazi_info['hour_pillar']}
+
 日主：{bazi_info['day_master']}
 五行统计：{json.dumps(bazi_info['wuxing_count'], ensure_ascii=False)}
 缺少的五行：{', '.join(bazi_info['lacking']) if bazi_info['lacking'] else '无'}
