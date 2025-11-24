@@ -194,11 +194,20 @@ async def generate_names(name_request: NameRequest, request: Request, user: Opti
     except:
         raise HTTPException(status_code=400, detail="日期格式错误，请使用YYYY-MM-DD格式")
     
+    # 解析时间
+    try:
+        time_parts = name_request.birth_time.split(":")
+        birth_hour = int(time_parts[0])
+        birth_minute = int(time_parts[1]) if len(time_parts) > 1 else 0
+    except:
+        birth_hour = 12
+        birth_minute = 0
+    
     # 计算八字
     if name_request.calendar_type == "solar":
-        bazi_info = solar_to_bazi(birth_date.year, birth_date.month, birth_date.day)
+        bazi_info = solar_to_bazi(birth_date.year, birth_date.month, birth_date.day, birth_hour)
     else:
-        bazi_info = lunar_to_bazi(birth_date.year, birth_date.month, birth_date.day)
+        bazi_info = lunar_to_bazi(birth_date.year, birth_date.month, birth_date.day, birth_hour)
     
     # 检查用户是否有权限
     is_paid = False
