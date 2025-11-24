@@ -1,0 +1,285 @@
+from fastapi import APIRouter, HTTPException, Depends, Request
+from datetime import datetime, timezone
+from typing import Optional
+import os
+import cnlunar
+from emergentintegrations.llm.chat import LlmChat, UserMessage
+from models import NameRequest, NameResponse, NameResult, NameHistory, IPUsage, User
+from auth import get_current_user
+from database import get_db
+import json
+
+bazi_router = APIRouter()
+
+# 天干地支五行对应表
+TIANGAN_WUXING = {
+    '甲': '木', '乙': '木',
+    '丙': '火', '丁': '火',
+    '戊': '土', '己': '土',
+    '庚': '金', '辛': '金',
+    '壬': '水', '癸': '水'
+}
+
+DIZHI_WUXING = {
+    '子': '水', '丑': '土', '寅': '木', '卯': '木',
+    '辰': '土', '巳': '火', '午': '火', '未': '土',
+    '申': '金', '酉': '金', '戌': '土', '亥': '水'
+}
+
+def solar_to_bazi(year: int, month: int, day: int, hour: int = 12) -> dict:
+    """阳历转八字"""
+    try:
+        lunar = cnlunar.Lunar(datetime(year, month, day, hour), godType='8char')
+        
+        # 获取八字
+        year_gan = lunar.year8Char[0]
+        year_zhi = lunar.year8Char[1]
+        month_gan = lunar.month8Char[0]
+        month_zhi = lunar.month8Char[1]
+        day_gan = lunar.day8Char[0]
+        day_zhi = lunar.day8Char[1]
+        hour_gan = lunar.twohour8Char[0]
+        hour_zhi = lunar.twohour8Char[1]
+        
+        # 计算五行
+        wuxing_count = {'金': 0, '木': 0, '水': 0, '火': 0, '土': 0}
+        
+        for gan in [year_gan, month_gan, day_gan, hour_gan]:
+            wuxing_count[TIANGAN_WUXING.get(gan, '土')] += 1
+        
+        for zhi in [year_zhi, month_zhi, day_zhi, hour_zhi]:
+            wuxing_count[DIZHI_WUXING.get(zhi, '土')] += 1
+        
+        # 找出缺少和过多的五行
+        lacking = [w for w, c in wuxing_count.items() if c == 0]
+        strong = [w for w, c in wuxing_count.items() if c >= 3]
+        
+        bazi_str = f"{year_gan}{year_zhi} {month_gan}{month_zhi} {day_gan}{day_zhi} {hour_gan}{hour_zhi}"
+        
+        return {
+            "bazi": bazi_str,
+            "year_pillar": f"{year_gan}{year_zhi}",
+            "month_pillar": f"{month_gan}{month_zhi}",
+            "day_pillar": f"{day_gan}{day_zhi}",
+            "hour_pillar": f"{hour_gan}{hour_zhi}",
+            "wuxing_count": wuxing_count,
+            "lacking": lacking,
+            "strong": strong,
+            "day_master": day_gan
+        }
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"日期转换失败: {str(e)}")
+
+def lunar_to_bazi(year: int, month: int, day: int, hour: int = 12, is_leap: bool = False) -> dict:
+    """农历转八字"""
+    try:
+        # 农历转阳历
+        lunar = cnlunar.Lunar(datetime(year, 1, 1), godType='8char')
+        solar_date = cnlunar.lunarToSolar(year, month, day, is_leap)
+        
+        return solar_to_bazi(solar_date.year, solar_date.month, solar_date.day, hour)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"农历转换失败: {str(e)}")
+
+async def generate_names_with_ai(bazi_info: dict, name_type: str, count: int = 2) -> list:
+    """使用Claude AI生成符合八字的名字"""
+    api_key = os.getenv("EMERGENT_LLM_KEY")
+    
+    # 构建提示词
+    if name_type == "chinese":
+        system_message = """你是一位专业的八字命理起名大师。你的任务是根据八字五行来推荐合适的中文名字。
+
+起名原则：
+1. 如果五行缺少某个元素，应在名字中补足
+2. 如果某个五行过强，应选择能够泄或克的元素
+3. 名字应该含义美好、易读易记
+4. 汉字的五行属性需要符合命理需求
+5. 名字一般为2个字（单姓名）
+
+请以JSON格式回复，格式为：
+[
+  {"name": "名字1", "explanation": "详细解释为什么这个名字适合这个八字"},
+  {"name": "名字2", "explanation": "详细解释..."}
+]"""
+        
+        user_prompt = f"""请根据以下八字信息推荐{count}个合适的中文名字：
+
+八字：{bazi_info['bazi']}
+日主：{bazi_info['day_master']}
+五行统计：{json.dumps(bazi_info['wuxing_count'], ensure_ascii=False)}
+缺少的五行：{', '.join(bazi_info['lacking']) if bazi_info['lacking'] else '无'}
+过强的五行：{', '.join(bazi_info['strong']) if bazi_info['strong'] else '无'}
+
+请直接返回JSON数组，不要其他文字。"""
+    else:  # English names
+        system_message = """你是一位专业的八字命理起名大师，擅长根据中国五行理论来推荐英文名字。
+
+起名原则：
+1. 英文名字的笔画数应符合五行数理
+2. 名字的含义应与需要补足的五行相关（例如：缺水选择与海洋、流动相关的名字）
+3. 名字应该好听、易记、常用
+4. 笔画数符合命理吉数
+
+五行与笔画数的关系：
+- 木：3, 8, 13, 18, 23笔
+- 火：2, 7, 12, 17, 22笔
+- 土：5, 10, 15, 20, 25笔
+- 金：4, 9, 14, 19, 24笔
+- 水：1, 6, 11, 16, 21笔
+
+请以JSON格式回复，格式为：
+[
+  {"name": "Name1", "explanation": "详细解释为什么这个名字适合这个八字，包括笔画数和五行分析"},
+  {"name": "Name2", "explanation": "详细解释..."}
+]"""
+        
+        user_prompt = f"""请根据以下八字信息推荐{count}个合适的英文名字：
+
+八字：{bazi_info['bazi']}
+日主：{bazi_info['day_master']}
+五行统计：{json.dumps(bazi_info['wuxing_count'], ensure_ascii=False)}
+缺少的五行：{', '.join(bazi_info['lacking']) if bazi_info['lacking'] else '无'}
+过强的五行：{', '.join(bazi_info['strong']) if bazi_info['strong'] else '无'}
+
+请直接返回JSON数组，不要其他文字。"""
+    
+    # 创建Claude聊天实例
+    chat = LlmChat(
+        api_key=api_key,
+        session_id=f"naming_{datetime.now().timestamp()}",
+        system_message=system_message
+    ).with_model("anthropic", "claude-3-7-sonnet-20250219")
+    
+    # 发送请求
+    user_message = UserMessage(text=user_prompt)
+    response = await chat.send_message(user_message)
+    
+    # 解析响应
+    try:
+        # 尝试直接解析JSON
+        names_data = json.loads(response)
+    except:
+        # 如果失败，尝试提取JSON部分
+        import re
+        json_match = re.search(r'\[.*\]', response, re.DOTALL)
+        if json_match:
+            names_data = json.loads(json_match.group())
+        else:
+            raise HTTPException(status_code=500, detail="AI生成名字失败")
+    
+    return [NameResult(**item) for item in names_data[:count]]
+
+def get_client_ip(request: Request) -> str:
+    """获取客户端IP"""
+    # Try to get real IP from headers first (for proxy/load balancer)
+    forwarded = request.headers.get("X-Forwarded-For")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    
+    real_ip = request.headers.get("X-Real-IP")
+    if real_ip:
+        return real_ip
+    
+    # Fallback to direct client
+    return request.client.host if request.client else "unknown"
+
+@bazi_router.post("/generate", response_model=NameResponse)
+async def generate_names(name_request: NameRequest, request: Request, user: Optional[User] = Depends(get_current_user)):
+    """生成名字（免费或付费）"""
+    db = await get_db()
+    
+    # 解析生日
+    try:
+        birth_date = datetime.strptime(name_request.birthday, "%Y-%m-%d")
+    except:
+        raise HTTPException(status_code=400, detail="日期格式错误，请使用YYYY-MM-DD格式")
+    
+    # 计算八字
+    if name_request.calendar_type == "solar":
+        bazi_info = solar_to_bazi(birth_date.year, birth_date.month, birth_date.day)
+    else:
+        bazi_info = lunar_to_bazi(birth_date.year, birth_date.month, birth_date.day)
+    
+    # 检查用户是否有权限
+    is_paid = False
+    name_count = 2  # 免费默认2个
+    
+    if user:
+        # 已登录用户
+        if user.subscription_type == "monthly":
+            # 月费用户
+            if user.subscription_expires and user.subscription_expires > datetime.now(timezone.utc):
+                is_paid = True
+                name_count = 10  # 月费用户每次给10个
+        elif user.package_credits > 0:
+            # 有剩余次数
+            is_paid = True
+            name_count = 10 if user.package_credits >= 10 else user.package_credits
+            # 扣除次数
+            await db.users.update_one(
+                {"id": user.id},
+                {"$inc": {"package_credits": -1}}
+            )
+    else:
+        # 未登录用户，检查IP限制
+        client_ip = get_client_ip(request)
+        
+        # 检查IP是否已经使用过免费次数
+        existing_usage = await db.ip_usage.find_one({"ip_address": client_ip})
+        if existing_usage:
+            return NameResponse(
+                names=[],
+                is_paid=False,
+                message="免费次数已用完，请登录或购买套餐后继续使用"
+            )
+        
+        # 记录IP使用
+        ip_usage = IPUsage(ip_address=client_ip)
+        ip_dict = ip_usage.model_dump()
+        ip_dict['used_at'] = ip_dict['used_at'].isoformat()
+        await db.ip_usage.insert_one(ip_dict)
+    
+    # 生成名字
+    names = await generate_names_with_ai(bazi_info, name_request.name_type, name_count)
+    
+    # 保存历史记录
+    history = NameHistory(
+        user_id=user.id if user else None,
+        ip_address=get_client_ip(request) if not user else None,
+        birthday=name_request.birthday,
+        calendar_type=name_request.calendar_type,
+        name_type=name_request.name_type,
+        bazi=bazi_info['bazi'],
+        wuxing=json.dumps(bazi_info['wuxing_count'], ensure_ascii=False),
+        names=names,
+        is_paid=is_paid
+    )
+    
+    history_dict = history.model_dump()
+    history_dict['created_at'] = history_dict['created_at'].isoformat()
+    history_dict['names'] = [n.model_dump() for n in names]
+    
+    await db.name_history.insert_one(history_dict)
+    
+    message = None
+    if not is_paid:
+        message = "这是您的免费体验机会，购买套餐后可获得更多名字选择"
+    
+    return NameResponse(names=names, is_paid=is_paid, message=message)
+
+@bazi_router.get("/history")
+async def get_history(user: User = Depends(get_current_user)):
+    """获取用户起名历史"""
+    db = await get_db()
+    
+    history_docs = await db.name_history.find(
+        {"user_id": user.id},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(20).to_list(20)
+    
+    # Convert datetime strings back to datetime objects
+    for doc in history_docs:
+        if isinstance(doc.get('created_at'), str):
+            doc['created_at'] = datetime.fromisoformat(doc['created_at'])
+    
+    return history_docs
