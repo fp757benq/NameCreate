@@ -47,6 +47,7 @@ class IPUsage(BaseModel):
 # Name Request Models
 class NameRequest(BaseModel):
     birthday: str  # YYYY-MM-DD format
+    birth_time: str = "12:00"  # HH:MM format, default to noon
     calendar_type: str  # "solar" or "lunar"
     name_type: str  # "chinese" or "english"
 
