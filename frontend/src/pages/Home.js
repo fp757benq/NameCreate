@@ -21,6 +21,7 @@ function Home() {
   const [loading, setLoading] = useState(false);
   
   const [birthday, setBirthday] = useState('');
+  const [birthTime, setBirthTime] = useState('12:00'); // 默认中午12点
   const [calendarType, setCalendarType] = useState('solar');
   const [nameType, setNameType] = useState('chinese');
 
