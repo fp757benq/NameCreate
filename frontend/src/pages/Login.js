@@ -23,14 +23,14 @@ function Login() {
     try {
       await login(email, password);
       toast({
-        title: '登录成功',
-        description: '欢迎回来！'
+        title: '登入成功',
+        description: '歡迎回來！'
       });
       navigate('/');
     } catch (error) {
       toast({
-        title: '登录失败',
-        description: error.response?.data?.detail || '邮箱或密码错误',
+        title: '登入失敗',
+        description: error.response?.data?.detail || '郵箱或密碼錯誤',
         variant: 'destructive'
       });
     } finally {
@@ -45,15 +45,15 @@ function Login() {
           <div className="flex justify-center mb-4">
             <Sparkles className="h-12 w-12 text-purple-600" />
           </div>
-          <CardTitle className="text-2xl">登录账户</CardTitle>
+          <CardTitle className="text-2xl">登入帳戶</CardTitle>
           <CardDescription>
-            使用邮箱密码或Google账号登录
+            使用郵箱密碼或Google帳號登入
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">邮箱</Label>
+              <Label htmlFor="email">郵箱</Label>
               <Input
                 id="email"
                 type="email"
@@ -65,7 +65,7 @@ function Login() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">密码</Label>
+              <Label htmlFor="password">密碼</Label>
               <Input
                 id="password"
                 type="password"
@@ -81,7 +81,7 @@ function Login() {
               disabled={loading}
               data-testid="login-submit-button"
             >
-              {loading ? '登录中...' : '登录'}
+              {loading ? '登入中...' : '登入'}
             </Button>
           </form>
 
@@ -118,19 +118,19 @@ function Login() {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
               />
             </svg>
-            使用 Google 登录
+            使用 Google 登入
           </Button>
 
           <div className="text-center text-sm">
-            还没有账户？{' '}
+            還沒有帳戶？{' '}
             <Link to="/register" className="text-purple-600 hover:underline">
-              立即注册
+              立即註冊
             </Link>
           </div>
 
           <div className="text-center">
             <Link to="/" className="text-sm text-muted-foreground hover:underline">
-              返回首页
+              返回首頁
             </Link>
           </div>
         </CardContent>
