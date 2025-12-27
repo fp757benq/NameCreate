@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sparkles, Calendar, User, LogOut } from 'lucide-react';
 import axios from 'axios';
 import { useToast } from '@/hooks/use-toast';
@@ -20,8 +21,10 @@ function Home() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   
+  const [surname, setSurname] = useState('');
+  const [gender, setGender] = useState('male');
   const [birthday, setBirthday] = useState('');
-  const [birthTime, setBirthTime] = useState('12:00'); // 默认中午12点
+  const [birthTime, setBirthTime] = useState('12:00');
   const [calendarType, setCalendarType] = useState('solar');
   const [nameType, setNameType] = useState('chinese');
 
@@ -30,8 +33,8 @@ function Home() {
     
     if (!birthday) {
       toast({
-        title: '错误',
-        description: '请输入生日',
+        title: '錯誤',
+        description: '請輸入生日',
         variant: 'destructive'
       });
       return;
@@ -42,6 +45,8 @@ function Home() {
       const response = await axios.post(
         `${API}/names/generate`,
         {
+          surname,
+          gender,
           birthday,
           birth_time: birthTime,
           calendar_type: calendarType,
@@ -50,12 +55,11 @@ function Home() {
         { withCredentials: true }
       );
       
-      // Navigate to result page with data
       navigate('/result', { state: { result: response.data } });
     } catch (error) {
-      const message = error.response?.data?.detail || '生成名字失败，请重试';
+      const message = error.response?.data?.detail || '生成名字失敗，請重試';
       toast({
-        title: '错误',
+        title: '錯誤',
         description: message,
         variant: 'destructive'
       });
@@ -72,7 +76,7 @@ function Home() {
           <div className="flex items-center gap-2">
             <Sparkles className="h-6 w-6 text-purple-600" />
             <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-              八字起名大师
+              八字起名大師
             </h1>
           </div>
           
@@ -103,13 +107,13 @@ function Home() {
                   onClick={() => navigate('/login')}
                   data-testid="login-button"
                 >
-                  登录
+                  登入
                 </Button>
                 <Button
                   onClick={() => navigate('/register')}
                   data-testid="register-button"
                 >
-                  注册
+                  註冊
                 </Button>
               </>
             )}
@@ -123,14 +127,14 @@ function Home() {
           {/* Hero Section */}
           <div className="text-center space-y-4">
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
-              根据八字五行
+              根據八字五行
               <br />
               <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
                 智能起名
               </span>
             </h2>
             <p className="text-lg text-gray-600">
-              结合传统命理与AI技术，为您推荐最适合的中英文名字
+              結合傳統命理與AI技術，為您推薦最適合的中英文名字
             </p>
           </div>
 
@@ -139,14 +143,45 @@ function Home() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Calendar className="h-5 w-5 text-purple-600" />
-                输入生日信息
+                輸入基本資訊
               </CardTitle>
               <CardDescription>
-                {user ? '已登录用户可获得更多名字推荐' : '免费体验一次，登录后解锁更多功能'}
+                {user ? '已登入用戶可獲得更多名字推薦' : '免費體驗一次，登入後解鎖更多功能'}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-6">
+                {/* Surname */}
+                <div className="space-y-2">
+                  <Label htmlFor="surname">姓氏 (選填)</Label>
+                  <Input
+                    id="surname"
+                    type="text"
+                    placeholder="例如：王、李、張"
+                    value={surname}
+                    onChange={(e) => setSurname(e.target.value)}
+                    maxLength={2}
+                    data-testid="surname-input"
+                  />
+                  <p className="text-xs text-gray-500">
+                    💡 提供姓氏可以獲得更精確的名字搭配
+                  </p>
+                </div>
+
+                {/* Gender */}
+                <div className="space-y-2">
+                  <Label>性別</Label>
+                  <Select value={gender} onValueChange={setGender}>
+                    <SelectTrigger data-testid="gender-select">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="male">男性</SelectItem>
+                      <SelectItem value="female">女性</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
                 {/* Birthday Input */}
                 <div className="space-y-2">
                   <Label htmlFor="birthday">生日日期</Label>
@@ -163,7 +198,7 @@ function Home() {
 
                 {/* Birth Time Input */}
                 <div className="space-y-2">
-                  <Label htmlFor="birthTime">出生时间</Label>
+                  <Label htmlFor="birthTime">出生時間</Label>
                   <Input
                     id="birthTime"
                     type="time"
@@ -172,24 +207,24 @@ function Home() {
                     data-testid="birth-time-input"
                   />
                   <p className="text-xs text-gray-500">
-                    💡 准确的时辰对八字计算很重要。如不确定，可选择中午12:00
+                    💡 準確的時辰對八字計算很重要。如不確定，可選擇中午12:00
                   </p>
                 </div>
 
                 {/* Calendar Type */}
                 <div className="space-y-2">
-                  <Label>历法类型</Label>
+                  <Label>曆法類型</Label>
                   <RadioGroup value={calendarType} onValueChange={setCalendarType}>
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="solar" id="solar" data-testid="calendar-solar" />
                       <Label htmlFor="solar" className="font-normal cursor-pointer">
-                        阳历（公历）
+                        陽曆（公曆）
                       </Label>
                     </div>
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="lunar" id="lunar" data-testid="calendar-lunar" />
                       <Label htmlFor="lunar" className="font-normal cursor-pointer">
-                        农历（阴历）
+                        農曆（陰曆）
                       </Label>
                     </div>
                   </RadioGroup>
@@ -197,7 +232,7 @@ function Home() {
 
                 {/* Name Type */}
                 <div className="space-y-2">
-                  <Label>名字类型</Label>
+                  <Label>名字類型</Label>
                   <Tabs value={nameType} onValueChange={setNameType} className="w-full">
                     <TabsList className="grid w-full grid-cols-2">
                       <TabsTrigger value="chinese" data-testid="name-type-chinese">
@@ -226,7 +261,7 @@ function Home() {
                   ) : (
                     <>
                       <Sparkles className="h-4 w-4 mr-2" />
-                      开始起名
+                      開始起名
                     </>
                   )}
                 </Button>
@@ -243,7 +278,7 @@ function Home() {
                 className="text-purple-600"
                 data-testid="view-pricing-button"
               >
-                查看付费套餐，解锁更多名字
+                查看付費套餐，解鎖更多名字
               </Button>
             </div>
           )}
@@ -253,7 +288,7 @@ function Home() {
       {/* Footer */}
       <footer className="border-t bg-white/80 backdrop-blur-sm py-6">
         <div className="container mx-auto px-4 text-center text-gray-600">
-          <p>© 2025 八字起名大师 - 传承中华文化，智能命理起名</p>
+          <p>© 2025 八字起名大師 - 傳承中華文化，智能命理起名</p>
         </div>
       </footer>
     </div>
