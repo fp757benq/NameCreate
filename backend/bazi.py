@@ -81,77 +81,88 @@ def lunar_to_bazi(year: int, month: int, day: int, hour: int = 12, is_leap: bool
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"农历转换失败: {str(e)}")
 
-async def generate_names_with_ai(bazi_info: dict, name_type: str, count: int = 2) -> list:
+async def generate_names_with_ai(bazi_info: dict, name_type: str, surname: str, gender: str, count: int = 2) -> list:
     """使用Claude AI生成符合八字的名字"""
     api_key = os.getenv("EMERGENT_LLM_KEY")
     
+    gender_text = "男性" if gender == "male" else "女性"
+    
     # 构建提示词
     if name_type == "chinese":
-        system_message = """你是一位专业的八字命理起名大师。你的任务是根据八字五行来推荐合适的中文名字。
+        system_message = """你是一位專業的八字命理起名大師。你的任務是根據八字五行來推薦合適的中文名字。
 
-起名原则：
-1. 如果五行缺少某个元素，应在名字中补足
-2. 如果某个五行过强，应选择能够泄或克的元素
-3. 名字应该含义美好、易读易记
-4. 汉字的五行属性需要符合命理需求
-5. 名字一般为2个字（单姓名）
+起名原則：
+1. 如果五行缺少某個元素，應在名字中補足
+2. 如果某個五行過強，應選擇能夠洩或克的元素
+3. 名字應該含義美好、易讀易記
+4. 漢字的五行屬性需要符合命理需求
+5. 考慮性別特徵，男性名字應陽剛，女性名字應柔美
+6. 如果提供了姓氏，名字要與姓氏搭配和諧
+7. 名字一般為1-2個字
 
-请以JSON格式回复，格式为：
+請以JSON格式回覆，格式為：
 [
-  {"name": "名字1", "explanation": "详细解释为什么这个名字适合这个八字"},
-  {"name": "名字2", "explanation": "详细解释..."}
+  {"name": "名字1", "explanation": "詳細解釋為什麼這個名字適合這個八字"},
+  {"name": "名字2", "explanation": "詳細解釋..."}
 ]"""
         
-        user_prompt = f"""请根据以下八字信息推荐{count}个合适的中文名字：
+        surname_text = f"姓氏：{surname}\n" if surname else "未提供姓氏，請推薦名字部分\n"
+        
+        user_prompt = f"""請根據以下八字信息推薦{count}個合適的中文名字：
+
+{surname_text}性別：{gender_text}
 
 完整八字：{bazi_info['bazi']}
 年柱：{bazi_info['year_pillar']}
 月柱：{bazi_info['month_pillar']}
 日柱：{bazi_info['day_pillar']}
-时柱：{bazi_info['hour_pillar']}
+時柱：{bazi_info['hour_pillar']}
 
 日主：{bazi_info['day_master']}
-五行统计：{json.dumps(bazi_info['wuxing_count'], ensure_ascii=False)}
-缺少的五行：{', '.join(bazi_info['lacking']) if bazi_info['lacking'] else '无'}
-过强的五行：{', '.join(bazi_info['strong']) if bazi_info['strong'] else '无'}
+五行統計：{json.dumps(bazi_info['wuxing_count'], ensure_ascii=False)}
+缺少的五行：{', '.join(bazi_info['lacking']) if bazi_info['lacking'] else '無'}
+過強的五行：{', '.join(bazi_info['strong']) if bazi_info['strong'] else '無'}
 
-请直接返回JSON数组，不要其他文字。"""
+請直接返回JSON數組，不要其他文字。"""
     else:  # English names
-        system_message = """你是一位专业的八字命理起名大师，擅长根据中国五行理论来推荐英文名字。
+        system_message = """你是一位專業的八字命理起名大師，擅長根據中國五行理論來推薦英文名字。
 
-起名原则：
-1. 英文名字的笔画数应符合五行数理
-2. 名字的含义应与需要补足的五行相关（例如：缺水选择与海洋、流动相关的名字）
-3. 名字应该好听、易记、常用
-4. 笔画数符合命理吉数
+起名原則：
+1. 英文名字的筆劃數應符合五行數理
+2. 名字的含義應與需要補足的五行相關（例如：缺水選擇與海洋、流動相關的名字）
+3. 名字應該好聽、易記、常用
+4. 筆劃數符合命理吉數
+5. 考慮性別特徵，男性名字應陽剛，女性名字應柔美
 
-五行与笔画数的关系：
-- 木：3, 8, 13, 18, 23笔
-- 火：2, 7, 12, 17, 22笔
-- 土：5, 10, 15, 20, 25笔
-- 金：4, 9, 14, 19, 24笔
-- 水：1, 6, 11, 16, 21笔
+五行與筆劃數的關係：
+- 木：3, 8, 13, 18, 23筆
+- 火：2, 7, 12, 17, 22筆
+- 土：5, 10, 15, 20, 25筆
+- 金：4, 9, 14, 19, 24筆
+- 水：1, 6, 11, 16, 21筆
 
-请以JSON格式回复，格式为：
+請以JSON格式回覆，格式為：
 [
-  {"name": "Name1", "explanation": "详细解释为什么这个名字适合这个八字，包括笔画数和五行分析"},
-  {"name": "Name2", "explanation": "详细解释..."}
+  {"name": "Name1", "explanation": "詳細解釋為什麼這個名字適合這個八字，包括筆劃數和五行分析"},
+  {"name": "Name2", "explanation": "詳細解釋..."}
 ]"""
         
-        user_prompt = f"""请根据以下八字信息推荐{count}个合适的英文名字：
+        user_prompt = f"""請根據以下八字信息推薦{count}個合適的英文名字：
+
+性別：{gender_text}
 
 完整八字：{bazi_info['bazi']}
 年柱：{bazi_info['year_pillar']}
 月柱：{bazi_info['month_pillar']}
 日柱：{bazi_info['day_pillar']}
-时柱：{bazi_info['hour_pillar']}
+時柱：{bazi_info['hour_pillar']}
 
 日主：{bazi_info['day_master']}
-五行统计：{json.dumps(bazi_info['wuxing_count'], ensure_ascii=False)}
-缺少的五行：{', '.join(bazi_info['lacking']) if bazi_info['lacking'] else '无'}
-过强的五行：{', '.join(bazi_info['strong']) if bazi_info['strong'] else '无'}
+五行統計：{json.dumps(bazi_info['wuxing_count'], ensure_ascii=False)}
+缺少的五行：{', '.join(bazi_info['lacking']) if bazi_info['lacking'] else '無'}
+過強的五行：{', '.join(bazi_info['strong']) if bazi_info['strong'] else '無'}
 
-请直接返回JSON数组，不要其他文字。"""
+請直接返回JSON數組，不要其他文字。"""
     
     # 创建Claude聊天实例
     chat = LlmChat(
