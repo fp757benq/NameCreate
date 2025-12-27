@@ -13,7 +13,7 @@ function PaymentSuccess() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, checkAuth } = useAuth();
-  const [status, setStatus] = useState('checking'); // checking, success, failed
+  const [status, setStatus] = useState('checking');
   const [attempts, setAttempts] = useState(0);
   const sessionId = searchParams.get('session_id');
 
@@ -40,12 +40,10 @@ function PaymentSuccess() {
 
       if (response.data.payment_status === 'completed') {
         setStatus('success');
-        // Refresh user data
         await checkAuth();
       } else if (response.data.payment_status === 'expired' || response.data.payment_status === 'failed') {
         setStatus('failed');
       } else {
-        // Still pending, try again after 2 seconds
         setTimeout(() => {
           setAttempts(attempts + 1);
           checkPaymentStatus();
@@ -69,8 +67,8 @@ function PaymentSuccess() {
               <div className="flex justify-center mb-4">
                 <Loader2 className="h-16 w-16 text-purple-600 animate-spin" />
               </div>
-              <CardTitle className="text-2xl">正在确认支付...</CardTitle>
-              <CardDescription>请稍候，正在处理您的订单</CardDescription>
+              <CardTitle className="text-2xl">正在確認支付...</CardTitle>
+              <CardDescription>請稍候，正在處理您的訂單</CardDescription>
             </>
           )}
           {status === 'success' && (
@@ -79,7 +77,7 @@ function PaymentSuccess() {
                 <CheckCircle2 className="h-16 w-16 text-green-600" />
               </div>
               <CardTitle className="text-2xl text-green-600">支付成功！</CardTitle>
-              <CardDescription>您的套餐已激活，现在可以开始使用了</CardDescription>
+              <CardDescription>您的套餐已激活，現在可以開始使用了</CardDescription>
             </>
           )}
           {status === 'failed' && (
@@ -89,8 +87,8 @@ function PaymentSuccess() {
                   <span className="text-4xl">❌</span>
                 </div>
               </div>
-              <CardTitle className="text-2xl text-red-600">支付失败</CardTitle>
-              <CardDescription>支付验证失败，请联系客服或重试</CardDescription>
+              <CardTitle className="text-2xl text-red-600">支付失敗</CardTitle>
+              <CardDescription>支付驗證失敗，請聯繫客服或重試</CardDescription>
             </>
           )}
         </CardHeader>
@@ -99,7 +97,7 @@ function PaymentSuccess() {
             <>
               <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
                 <p className="text-sm text-green-800">
-                  🎉 感谢您的支持！现在您可以享受全方位的起名服务
+                  🎉 感謝您的支持！現在您可以享受全方位的起名服務
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -109,7 +107,7 @@ function PaymentSuccess() {
                   data-testid="start-naming-button"
                 >
                   <Sparkles className="h-4 w-4 mr-2" />
-                  开始起名
+                  開始起名
                 </Button>
                 <Button
                   variant="outline"
@@ -118,7 +116,7 @@ function PaymentSuccess() {
                   data-testid="view-dashboard-button"
                 >
                   <Home className="h-4 w-4 mr-2" />
-                  查看个人中心
+                  查看個人中心
                 </Button>
               </div>
             </>
@@ -130,14 +128,14 @@ function PaymentSuccess() {
                 className="w-full"
                 data-testid="retry-payment-button"
               >
-                重试支付
+                重試支付
               </Button>
               <Button
                 variant="outline"
                 onClick={() => navigate('/')}
                 className="w-full"
               >
-                返回首页
+                返回首頁
               </Button>
             </div>
           )}
