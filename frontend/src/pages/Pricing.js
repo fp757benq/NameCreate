@@ -34,8 +34,8 @@ function Pricing() {
   const handlePurchase = async (packageId) => {
     if (!user) {
       toast({
-        title: '请先登录',
-        description: '购买套餐需要登录账户',
+        title: '請先登入',
+        description: '購買套餐需要登入帳戶',
         variant: 'destructive'
       });
       navigate('/login');
@@ -51,12 +51,11 @@ function Pricing() {
         { withCredentials: true }
       );
 
-      // Redirect to Stripe checkout
       window.location.href = response.data.url;
     } catch (error) {
       toast({
-        title: '创建支付失败',
-        description: error.response?.data?.detail || '请稍后重试',
+        title: '創建支付失敗',
+        description: error.response?.data?.detail || '請稍後重試',
         variant: 'destructive'
       });
       setLoading({ ...loading, [packageId]: false });
@@ -66,21 +65,21 @@ function Pricing() {
   const getPackageFeatures = (pkg) => {
     if (pkg.id === 'monthly') {
       return [
-        '无限次起名',
-        '每次获得10个精选名字',
-        '详细的八字五行分析',
+        '無限次起名',
+        '每次獲得10個精選名字',
+        '詳細的八字五行分析',
         '支持中英文起名',
         '30天有效期',
-        '优先客服支持'
+        '優先客服支持'
       ];
     }
     return [
-      `${pkg.credits}次起名机会`,
-      '每次获得10个精选名字',
-      '详细的八字五行分析',
+      `${pkg.credits}次起名機會`,
+      '每次獲得10個精選名字',
+      '詳細的八字五行分析',
       '支持中英文起名',
       '永久有效',
-      '专业命理解释'
+      '專業命理解釋'
     ];
   };
 
@@ -88,32 +87,29 @@ function Pricing() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50">
-      {/* Header */}
       <header className="border-b bg-white/80 backdrop-blur-sm">
         <div className="container mx-auto px-4 py-4">
           <Link to="/" className="flex items-center gap-2 text-purple-600 hover:text-purple-700">
             <ArrowLeft className="h-5 w-5" />
-            <span>返回首页</span>
+            <span>返回首頁</span>
           </Link>
         </div>
       </header>
 
       <main className="container mx-auto px-4 py-12">
         <div className="max-w-6xl mx-auto space-y-8">
-          {/* Title */}
           <div className="text-center space-y-4">
             <h1 className="text-4xl md:text-5xl font-bold text-gray-900">
-              选择适合您的
+              選擇適合您的
               <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                {' '}付费套餐
+                {' '}付費套餐
               </span>
             </h1>
             <p className="text-lg text-gray-600">
-              解锁更多精选名字，获得专业的八字分析
+              解鎖更多精選名字，獲得專業的八字分析
             </p>
           </div>
 
-          {/* Pricing Cards */}
           <div className="grid md:grid-cols-3 gap-6" data-testid="pricing-packages">
             {packages.map((pkg) => (
               <Card
@@ -128,7 +124,7 @@ function Pricing() {
                 {isPopular(pkg) && (
                   <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                     <Badge className="bg-purple-600 text-white px-4 py-1">
-                      最受欢迎
+                      最受歡迎
                     </Badge>
                   </div>
                 )}
@@ -143,7 +139,7 @@ function Pricing() {
                   <CardDescription className="mt-2">
                     {pkg.duration_days
                       ? `${pkg.duration_days}天有效`
-                      : '一次性购买'}
+                      : '一次性購買'}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -166,11 +162,11 @@ function Pricing() {
                     data-testid={`purchase-${pkg.id}-button`}
                   >
                     {loading[pkg.id] ? (
-                      '处理中...'
+                      '處理中...'
                     ) : (
                       <>
                         <Sparkles className="h-4 w-4 mr-2" />
-                        立即购买
+                        立即購買
                       </>
                     )}
                   </Button>
@@ -179,16 +175,15 @@ function Pricing() {
             ))}
           </div>
 
-          {/* Features */}
           <div className="mt-12 text-center space-y-4">
-            <h2 className="text-2xl font-bold text-gray-900">为什么选择我们？</h2>
+            <h2 className="text-2xl font-bold text-gray-900">為什麼選擇我們？</h2>
             <div className="grid md:grid-cols-3 gap-6 mt-6">
               <Card>
                 <CardContent className="pt-6 text-center">
                   <div className="text-4xl mb-2">🎯</div>
-                  <h3 className="font-semibold mb-2">专业精准</h3>
+                  <h3 className="font-semibold mb-2">專業精準</h3>
                   <p className="text-sm text-gray-600">
-                    结合传统八字命理与AI技术，提供精准的起名建议
+                    結合傳統八字命理與AI技術，提供精準的起名建議
                   </p>
                 </CardContent>
               </Card>
@@ -197,7 +192,7 @@ function Pricing() {
                   <div className="text-4xl mb-2">⚡</div>
                   <h3 className="font-semibold mb-2">快速便捷</h3>
                   <p className="text-sm text-gray-600">
-                    几秒钟即可生成多个精选名字，节省大量时间
+                    幾秒鐘即可生成多個精選名字，節省大量時間
                   </p>
                 </CardContent>
               </Card>
@@ -206,21 +201,20 @@ function Pricing() {
                   <div className="text-4xl mb-2">🔒</div>
                   <h3 className="font-semibold mb-2">安全可靠</h3>
                   <p className="text-sm text-gray-600">
-                    数据加密存储，保护您的隐私信息
+                    數據加密存儲，保護您的隱私信息
                   </p>
                 </CardContent>
               </Card>
             </div>
           </div>
 
-          {/* CTA */}
           {!user && (
             <div className="text-center mt-8">
               <p className="text-gray-600 mb-4">
-                还没有账户？注册后即可购买
+                還沒有帳戶？註冊後即可購買
               </p>
               <Button onClick={() => navigate('/register')} size="lg">
-                立即注册
+                立即註冊
               </Button>
             </div>
           )}
