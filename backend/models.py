@@ -50,6 +50,8 @@ class NameRequest(BaseModel):
     birth_time: str = "12:00"  # HH:MM format, default to noon
     calendar_type: str  # "solar" or "lunar"
     name_type: str  # "chinese" or "english"
+    surname: str = ""  # 姓氏
+    gender: str = "male"  # "male" or "female"
 
 class NameResult(BaseModel):
     name: str
