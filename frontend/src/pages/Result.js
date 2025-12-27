@@ -17,8 +17,8 @@ function Result() {
       <div className="min-h-screen flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6 text-center">
-            <p className="text-gray-600 mb-4">没有找到结果</p>
-            <Button onClick={() => navigate('/')}>返回首页</Button>
+            <p className="text-gray-600 mb-4">沒有找到結果</p>
+            <Button onClick={() => navigate('/')}>返回首頁</Button>
           </CardContent>
         </Card>
       </div>
@@ -34,7 +34,7 @@ function Result() {
         <div className="container mx-auto px-4 py-4">
           <Link to="/" className="flex items-center gap-2 text-purple-600 hover:text-purple-700">
             <ArrowLeft className="h-5 w-5" />
-            <span>返回首页</span>
+            <span>返回首頁</span>
           </Link>
         </div>
       </header>
@@ -45,7 +45,7 @@ function Result() {
           <div className="text-center space-y-2">
             <h1 className="text-3xl font-bold flex items-center justify-center gap-2">
               <Sparkles className="h-8 w-8 text-purple-600" />
-              您的起名结果
+              您的起名結果
             </h1>
             {message && (
               <p className="text-gray-600">{message}</p>
@@ -63,10 +63,10 @@ function Result() {
                         {nameObj.name}
                       </CardTitle>
                       {!is_paid && index < 2 && (
-                        <Badge variant="secondary">免费</Badge>
+                        <Badge variant="secondary">免費</Badge>
                       )}
                       {is_paid && (
-                        <Badge className="bg-purple-600">付费用户</Badge>
+                        <Badge className="bg-purple-600">付費用戶</Badge>
                       )}
                     </div>
                   </CardHeader>
@@ -81,7 +81,7 @@ function Result() {
           ) : (
             <Card className="text-center py-12">
               <CardContent>
-                <p className="text-gray-600">{message || '暂无结果'}</p>
+                <p className="text-gray-600">{message || '暫無結果'}</p>
               </CardContent>
             </Card>
           )}
@@ -92,9 +92,9 @@ function Result() {
               <CardContent className="pt-6">
                 <div className="text-center space-y-4">
                   <ShoppingBag className="h-12 w-12 mx-auto" />
-                  <h3 className="text-2xl font-bold">想要更多名字选择？</h3>
+                  <h3 className="text-2xl font-bold">想要更多名字選擇？</h3>
                   <p className="text-white/90">
-                    购买套餐后，每次可获得10个精选名字及详细解释
+                    購買套餐後，每次可獲得10個精選名字及詳細解釋
                   </p>
                   <Button
                     size="lg"
@@ -103,7 +103,7 @@ function Result() {
                     className="bg-white text-purple-600 hover:bg-gray-100"
                     data-testid="view-pricing-from-result"
                   >
-                    查看套餐价格
+                    查看套餐價格
                   </Button>
                 </div>
               </CardContent>
@@ -125,7 +125,7 @@ function Result() {
                 onClick={() => navigate('/dashboard')}
                 data-testid="view-history"
               >
-                查看历史记录
+                查看歷史記錄
               </Button>
             )}
           </div>

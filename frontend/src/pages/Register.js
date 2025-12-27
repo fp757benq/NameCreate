@@ -23,8 +23,8 @@ function Register() {
 
     if (password !== confirmPassword) {
       toast({
-        title: '错误',
-        description: '两次密码输入不一致',
+        title: '錯誤',
+        description: '兩次密碼輸入不一致',
         variant: 'destructive'
       });
       return;
@@ -32,8 +32,8 @@ function Register() {
 
     if (password.length < 6) {
       toast({
-        title: '错误',
-        description: '密码长度至少为6位',
+        title: '錯誤',
+        description: '密碼長度至少為6位',
         variant: 'destructive'
       });
       return;
@@ -43,14 +43,14 @@ function Register() {
     try {
       await register(email, password, name);
       toast({
-        title: '注册成功',
-        description: '欢迎加入！'
+        title: '註冊成功',
+        description: '歡迎加入！'
       });
       navigate('/');
     } catch (error) {
       toast({
-        title: '注册失败',
-        description: error.response?.data?.detail || '注册失败，请重试',
+        title: '註冊失敗',
+        description: error.response?.data?.detail || '註冊失敗，請重試',
         variant: 'destructive'
       });
     } finally {
@@ -65,9 +65,9 @@ function Register() {
           <div className="flex justify-center mb-4">
             <Sparkles className="h-12 w-12 text-purple-600" />
           </div>
-          <CardTitle className="text-2xl">创建账户</CardTitle>
+          <CardTitle className="text-2xl">創建帳戶</CardTitle>
           <CardDescription>
-            注册后可以获得更多起名服务
+            註冊後可以獲得更多起名服務
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -77,7 +77,7 @@ function Register() {
               <Input
                 id="name"
                 type="text"
-                placeholder="请输入您的姓名"
+                placeholder="請輸入您的姓名"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
@@ -85,7 +85,7 @@ function Register() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email">邮箱</Label>
+              <Label htmlFor="email">郵箱</Label>
               <Input
                 id="email"
                 type="email"
@@ -97,11 +97,11 @@ function Register() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">密码</Label>
+              <Label htmlFor="password">密碼</Label>
               <Input
                 id="password"
                 type="password"
-                placeholder="至少6位密码"
+                placeholder="至少6位密碼"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -109,11 +109,11 @@ function Register() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">确认密码</Label>
+              <Label htmlFor="confirmPassword">確認密碼</Label>
               <Input
                 id="confirmPassword"
                 type="password"
-                placeholder="再次输入密码"
+                placeholder="再次輸入密碼"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
@@ -126,7 +126,7 @@ function Register() {
               disabled={loading}
               data-testid="register-submit-button"
             >
-              {loading ? '注册中...' : '注册'}
+              {loading ? '註冊中...' : '註冊'}
             </Button>
           </form>
 
@@ -163,19 +163,19 @@ function Register() {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
               />
             </svg>
-            使用 Google 注册
+            使用 Google 註冊
           </Button>
 
           <div className="text-center text-sm">
-            已有账户？{' '}
+            已有帳戶？{' '}
             <Link to="/login" className="text-purple-600 hover:underline">
-              立即登录
+              立即登入
             </Link>
           </div>
 
           <div className="text-center">
             <Link to="/" className="text-sm text-muted-foreground hover:underline">
-              返回首页
+              返回首頁
             </Link>
           </div>
         </CardContent>
