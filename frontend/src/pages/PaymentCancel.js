@@ -16,13 +16,13 @@ function PaymentCancel() {
           </div>
           <CardTitle className="text-2xl">支付已取消</CardTitle>
           <CardDescription>
-            您已取消了这次支付，没有从您的账户中扣费
+            您已取消了這次支付，沒有從您的帳戶中扣費
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 text-center">
             <p className="text-sm text-orange-800">
-              如果您在支付过程中遇到问题，请随时联系我们的客服团队
+              如果您在支付過程中遇到問題，請隨時聯繫我們的客服團隊
             </p>
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -32,7 +32,7 @@ function PaymentCancel() {
               data-testid="return-to-pricing-button"
             >
               <CreditCard className="h-4 w-4 mr-2" />
-              重新选择
+              重新選擇
             </Button>
             <Button
               variant="outline"
@@ -41,7 +41,7 @@ function PaymentCancel() {
               data-testid="return-home-button"
             >
               <ArrowLeft className="h-4 w-4 mr-2" />
-              返回首页
+              返回首頁
             </Button>
           </div>
         </CardContent>
