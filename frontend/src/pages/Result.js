@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -29,11 +29,19 @@ function Result() {
   const { names, is_paid, message } = result;
   
   const handleBackToHome = () => {
-    navigate('/', { state: { formData } });
+    // 先保存到localStorage，再導航
+    if (formData) {
+      localStorage.setItem('lastFormData', JSON.stringify(formData));
+    }
+    navigate('/');
   };
   
   const handleGenerateMore = () => {
-    navigate('/', { state: { formData } });
+    // 先保存到localStorage，再導航
+    if (formData) {
+      localStorage.setItem('lastFormData', JSON.stringify(formData));
+    }
+    navigate('/');
   };
 
   return (
@@ -43,7 +51,7 @@ function Result() {
         <div className="container mx-auto px-4 py-4">
           <button 
             onClick={handleBackToHome}
-            className="flex items-center gap-2 text-purple-600 hover:text-purple-700"
+            className="flex items-center gap-2 text-purple-600 hover:text-purple-700 bg-transparent border-none cursor-pointer"
           >
             <ArrowLeft className="h-5 w-5" />
             <span>返回首頁</span>
