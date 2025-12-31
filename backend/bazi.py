@@ -238,6 +238,12 @@ async def generate_names(name_request: NameRequest, request: Request, user: Opti
         if not re.match(r'^[a-zA-Z\s]+$', name_request.surname):
             raise HTTPException(status_code=400, detail="請填入英文姓氏")
     
+    # 驗證中文名必須使用中文姓氏
+    if name_request.name_type == "chinese":
+        import re
+        if not re.search(r'[\u4e00-\u9fa5]', name_request.surname):
+            raise HTTPException(status_code=400, detail="請填入中文姓氏")
+    
     # 解析生日
     try:
         birth_date = datetime.strptime(name_request.birthday, "%Y-%m-%d")
