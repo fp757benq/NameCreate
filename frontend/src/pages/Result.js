@@ -11,6 +11,7 @@ function Result() {
   const location = useLocation();
   const { user } = useAuth();
   const result = location.state?.result;
+  const formData = location.state?.formData;
 
   if (!result) {
     return (
@@ -26,6 +27,14 @@ function Result() {
   }
 
   const { names, is_paid, message } = result;
+  
+  const handleBackToHome = () => {
+    navigate('/', { state: { formData } });
+  };
+  
+  const handleGenerateMore = () => {
+    navigate('/', { state: { formData } });
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50">
