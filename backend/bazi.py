@@ -99,21 +99,23 @@ async def generate_names_with_ai(bazi_info: dict, name_type: str, surname: str, 
 3. 名字應該含義美好、易讀易記
 4. 漢字的五行屬性需要符合命理需求
 5. 考慮性別特徵，男性名字應陽剛，女性名字應柔美
-6. 如果提供了姓氏，名字要與姓氏搭配和諧
-7. **名字必須為{length_text}（不包括姓氏）**
+6. 名字要與姓氏搭配和諧
+7. **名字部分必須為{length_text}（不包括姓氏）**
+8. **請返回完整的姓名（姓+名），例如：王志明、李淑芬**
 
 請以JSON格式回覆，格式為：
 [
-  {{"name": "名字1", "explanation": "詳細解釋為什麼這個名字適合這個八字"}},
-  {{"name": "名字2", "explanation": "詳細解釋..."}}
+  {{"name": "完整姓名1（含姓氏）", "explanation": "詳細解釋為什麼這個名字適合這個八字"}},
+  {{"name": "完整姓名2（含姓氏）", "explanation": "詳細解釋..."}}
 ]"""
-        
-        surname_text = f"姓氏：{surname}\n" if surname else "未提供姓氏，請推薦名字部分\n"
         
         user_prompt = f"""請根據以下八字信息推薦{count}個合適的中文名字：
 
-{surname_text}性別：{gender_text}
+姓氏：{surname}
+性別：{gender_text}
 名字字數要求：{length_text}（不包括姓氏）
+
+**重要：請返回完整的姓名（{surname}+名字），例如：{surname}志明、{surname}淑芬**
 
 完整八字：{bazi_info['bazi']}
 年柱：{bazi_info['year_pillar']}
@@ -126,7 +128,7 @@ async def generate_names_with_ai(bazi_info: dict, name_type: str, surname: str, 
 缺少的五行：{', '.join(bazi_info['lacking']) if bazi_info['lacking'] else '無'}
 過強的五行：{', '.join(bazi_info['strong']) if bazi_info['strong'] else '無'}
 
-請直接返回JSON數組，不要其他文字。"""
+請直接返回JSON數組，不要其他文字。名字必須包含姓氏{surname}。"""
     else:  # English names
         system_message = """你是一位專業的八字命理起名大師，擅長根據中國五行理論來推薦英文名字。
 
