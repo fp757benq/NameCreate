@@ -223,6 +223,12 @@ async def generate_names(name_request: NameRequest, request: Request, user: Opti
     if not name_request.surname or len(name_request.surname.strip()) == 0:
         raise HTTPException(status_code=400, detail="請輸入姓氏")
     
+    # 驗證英文名必須使用英文姓氏
+    if name_request.name_type == "english":
+        import re
+        if not re.match(r'^[a-zA-Z\s]+$', name_request.surname):
+            raise HTTPException(status_code=400, detail="請填入英文姓氏")
+    
     # 解析生日
     try:
         birth_date = datetime.strptime(name_request.birthday, "%Y-%m-%d")
