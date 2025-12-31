@@ -23,6 +23,7 @@ function Home() {
   
   const [surname, setSurname] = useState('');
   const [gender, setGender] = useState('male');
+  const [nameLength, setNameLength] = useState('2');
   const [birthday, setBirthday] = useState('');
   const [birthTime, setBirthTime] = useState('12:00');
   const [calendarType, setCalendarType] = useState('solar');
