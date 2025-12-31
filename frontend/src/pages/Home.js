@@ -280,19 +280,27 @@ function Home() {
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Surname */}
                 <div className="space-y-2">
-                  <Label htmlFor="surname">姓氏 <span className="text-red-500">*</span></Label>
+                  <Label htmlFor="surname">
+                    姓氏 <span className="text-red-500">*</span>
+                    {nameType === 'english' && (
+                      <span className="text-sm text-gray-500 ml-2">（請填入英文姓氏）</span>
+                    )}
+                  </Label>
                   <Input
                     id="surname"
                     type="text"
-                    placeholder="例如：王、李、張"
+                    placeholder={nameType === 'english' ? '例如：Smith, Johnson, Lee' : '例如：王、李、張'}
                     value={surname}
                     onChange={(e) => setSurname(e.target.value)}
-                    maxLength={2}
+                    maxLength={nameType === 'english' ? 20 : 2}
                     required
                     data-testid="surname-input"
                   />
                   <p className="text-xs text-gray-500">
-                    💡 姓氏為必填，AI將生成完整的姓名
+                    {nameType === 'english' 
+                      ? '💡 請輸入英文姓氏，AI將生成完整的英文名字' 
+                      : '💡 姓氏為必填，AI將生成完整的姓名'
+                    }
                   </p>
                 </div>
 
