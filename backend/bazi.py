@@ -81,7 +81,7 @@ def lunar_to_bazi(year: int, month: int, day: int, hour: int = 12, is_leap: bool
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"农历转换失败: {str(e)}")
 
-async def generate_names_with_ai(bazi_info: dict, name_type: str, surname: str, gender: str, count: int = 2) -> list:
+async def generate_names_with_ai(bazi_info: dict, name_type: str, surname: str, gender: str, name_length: int, count: int = 2) -> list:
     """使用Claude AI生成符合八字的名字"""
     api_key = os.getenv("EMERGENT_LLM_KEY")
     
@@ -89,7 +89,9 @@ async def generate_names_with_ai(bazi_info: dict, name_type: str, surname: str, 
     
     # 构建提示词
     if name_type == "chinese":
-        system_message = """你是一位專業的八字命理起名大師。你的任務是根據八字五行來推薦合適的中文名字。
+        length_text = f"{name_length}個字" if name_length else "1-2個字"
+        
+        system_message = f"""你是一位專業的八字命理起名大師。你的任務是根據八字五行來推薦合適的中文名字。
 
 起名原則：
 1. 如果五行缺少某個元素，應在名字中補足
@@ -98,12 +100,12 @@ async def generate_names_with_ai(bazi_info: dict, name_type: str, surname: str, 
 4. 漢字的五行屬性需要符合命理需求
 5. 考慮性別特徵，男性名字應陽剛，女性名字應柔美
 6. 如果提供了姓氏，名字要與姓氏搭配和諧
-7. 名字一般為1-2個字
+7. **名字必須為{length_text}（不包括姓氏）**
 
 請以JSON格式回覆，格式為：
 [
-  {"name": "名字1", "explanation": "詳細解釋為什麼這個名字適合這個八字"},
-  {"name": "名字2", "explanation": "詳細解釋..."}
+  {{"name": "名字1", "explanation": "詳細解釋為什麼這個名字適合這個八字"}},
+  {{"name": "名字2", "explanation": "詳細解釋..."}}
 ]"""
         
         surname_text = f"姓氏：{surname}\n" if surname else "未提供姓氏，請推薦名字部分\n"
@@ -111,6 +113,7 @@ async def generate_names_with_ai(bazi_info: dict, name_type: str, surname: str, 
         user_prompt = f"""請根據以下八字信息推薦{count}個合適的中文名字：
 
 {surname_text}性別：{gender_text}
+名字字數要求：{length_text}（不包括姓氏）
 
 完整八字：{bazi_info['bazi']}
 年柱：{bazi_info['year_pillar']}
