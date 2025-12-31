@@ -118,6 +118,32 @@ function Home() {
       return;
     }
     
+    // 驗證英文名時必須輸入英文姓氏
+    if (nameType === 'english') {
+      const englishRegex = /^[a-zA-Z\s]+$/;
+      if (!englishRegex.test(surname)) {
+        toast({
+          title: '錯誤',
+          description: '請填入英文姓氏',
+          variant: 'destructive'
+        });
+        return;
+      }
+    }
+    
+    // 驗證中文名時建議使用中文姓氏
+    if (nameType === 'chinese') {
+      const chineseRegex = /[\u4e00-\u9fa5]/;
+      if (!chineseRegex.test(surname)) {
+        toast({
+          title: '提醒',
+          description: '建議使用中文姓氏以獲得更好的起名效果',
+          variant: 'default'
+        });
+        // 不阻止提交，只是提醒
+      }
+    }
+    
     if (!birthday) {
       toast({
         title: '錯誤',
