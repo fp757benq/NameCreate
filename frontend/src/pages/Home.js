@@ -273,12 +273,12 @@ function Home() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="2">2個字（例如：志明）</SelectItem>
-                        <SelectItem value="3">3個字（例如：志明賢）</SelectItem>
+                        <SelectItem value="2">2個字（姓+1字名，例如：王明）</SelectItem>
+                        <SelectItem value="3">3個字（姓+2字名，例如：王志明）</SelectItem>
                       </SelectContent>
                     </Select>
                     <p className="text-xs text-gray-500">
-                      💡 指名字的字數，不包括姓氏
+                      💡 字數包含姓氏，名字部分會根據選擇自動調整
                     </p>
                   </div>
                 )}
