@@ -105,6 +105,30 @@ function Home() {
       }
     }
   }, []);
+  
+  // 當nameType改變時，檢查姓氏格式並清除不適合的輸入
+  useEffect(() => {
+    if (nameType === 'english' && surname) {
+      const englishRegex = /^[a-zA-Z\s]+$/;
+      if (!englishRegex.test(surname)) {
+        // 如果當前姓氏不是英文，給予提示
+        toast({
+          title: '提示',
+          description: '已切換到英文名，請輸入英文姓氏',
+          variant: 'default'
+        });
+      }
+    } else if (nameType === 'chinese' && surname) {
+      const chineseRegex = /[\u4e00-\u9fa5]/;
+      if (!chineseRegex.test(surname)) {
+        toast({
+          title: '提示',
+          description: '已切換到中文名，建議輸入中文姓氏',
+          variant: 'default'
+        });
+      }
+    }
+  }, [nameType]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
