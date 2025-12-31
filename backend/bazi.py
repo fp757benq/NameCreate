@@ -286,23 +286,23 @@ async def generate_names(name_request: NameRequest, request: Request, user: Opti
                 {"$inc": {"package_credits": -1}}
             )
     else:
-        # 未登入用戶 - 測試模式：暫時移除IP限制
+        # 未登入用戶，檢查IP限制
         client_ip = get_client_ip(request)
         
-        # 註釋掉IP限制檢查，方便測試
-        # existing_usage = await db.ip_usage.find_one({"ip_address": client_ip})
-        # if existing_usage:
-        #     return NameResponse(
-        #         names=[],
-        #         is_paid=False,
-        #         message="免费次数已用完，请登录或购买套餐后继续使用"
-        #     )
+        # 檢查IP是否已經使用過免費次數
+        existing_usage = await db.ip_usage.find_one({"ip_address": client_ip})
+        if existing_usage:
+            return NameResponse(
+                names=[],
+                is_paid=False,
+                message="免費次數已用完，請登入或購買套餐後繼續使用"
+            )
         
-        # 暫時不記錄IP使用
-        # ip_usage = IPUsage(ip_address=client_ip)
-        # ip_dict = ip_usage.model_dump()
-        # ip_dict['used_at'] = ip_dict['used_at'].isoformat()
-        # await db.ip_usage.insert_one(ip_dict)
+        # 記錄IP使用
+        ip_usage = IPUsage(ip_address=client_ip)
+        ip_dict = ip_usage.model_dump()
+        ip_dict['used_at'] = ip_dict['used_at'].isoformat()
+        await db.ip_usage.insert_one(ip_dict)
     
     # 生成名字
     names = await generate_names_with_ai(bazi_info, name_request.name_type, name_request.surname, name_request.gender, name_request.name_length, name_count)
