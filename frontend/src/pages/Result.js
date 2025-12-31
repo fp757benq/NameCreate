@@ -41,10 +41,13 @@ function Result() {
       {/* Header */}
       <header className="border-b bg-white/80 backdrop-blur-sm">
         <div className="container mx-auto px-4 py-4">
-          <Link to="/" className="flex items-center gap-2 text-purple-600 hover:text-purple-700">
+          <button 
+            onClick={handleBackToHome}
+            className="flex items-center gap-2 text-purple-600 hover:text-purple-700"
+          >
             <ArrowLeft className="h-5 w-5" />
             <span>返回首頁</span>
-          </Link>
+          </button>
         </div>
       </header>
 
