@@ -108,6 +108,19 @@ function Home() {
     }
 
     setLoading(true);
+    
+    // 保存表單數據到localStorage
+    const formData = {
+      surname,
+      gender,
+      nameLength,
+      birthday,
+      birthTime,
+      calendarType,
+      nameType
+    };
+    localStorage.setItem('lastFormData', JSON.stringify(formData));
+    
     try {
       const response = await axios.post(
         `${API}/names/generate`,
@@ -123,7 +136,7 @@ function Home() {
         { withCredentials: true }
       );
       
-      navigate('/result', { state: { result: response.data } });
+      navigate('/result', { state: { result: response.data, formData } });
     } catch (error) {
       const message = error.response?.data?.detail || '生成名字失敗，請重試';
       toast({
