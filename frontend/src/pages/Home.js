@@ -309,6 +309,9 @@ function Home() {
                     {nameType === 'english' && (
                       <span className="text-sm text-gray-500 ml-2">（請填入英文姓氏）</span>
                     )}
+                    {nameType === 'chinese' && (
+                      <span className="text-sm text-gray-500 ml-2">（請填入中文姓氏）</span>
+                    )}
                   </Label>
                   <Input
                     id="surname"
@@ -323,7 +326,7 @@ function Home() {
                   <p className="text-xs text-gray-500">
                     {nameType === 'english' 
                       ? '💡 請輸入英文姓氏，AI將生成完整的英文名字' 
-                      : '💡 姓氏為必填，AI將生成完整的姓名'
+                      : '💡 請輸入中文姓氏，AI將生成完整的中文姓名'
                     }
                   </p>
                 </div>
