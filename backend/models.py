@@ -50,7 +50,7 @@ class NameRequest(BaseModel):
     birth_time: str = "12:00"  # HH:MM format, default to noon
     calendar_type: str  # "solar" or "lunar"
     name_type: str  # "chinese" or "english"
-    surname: str = ""  # 姓氏
+    surname: str  # 姓氏（必填）
     gender: str = "male"  # "male" or "female"
     name_length: int = 2  # 名字字數：2或3個字（僅中文名適用）
 
