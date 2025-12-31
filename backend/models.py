@@ -74,6 +74,7 @@ class NameHistory(BaseModel):
     name_type: str
     surname: str = ""
     gender: str = "male"
+    name_length: int = 2
     bazi: str  # 八字信息
     wuxing: str  # 五行分析
     names: List[NameResult]
