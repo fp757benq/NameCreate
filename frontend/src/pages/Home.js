@@ -32,6 +32,15 @@ function Home() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
+    if (!surname) {
+      toast({
+        title: '錯誤',
+        description: '請輸入姓氏',
+        variant: 'destructive'
+      });
+      return;
+    }
+    
     if (!birthday) {
       toast({
         title: '錯誤',
