@@ -48,6 +48,7 @@ function Home() {
         {
           surname,
           gender,
+          name_length: parseInt(nameLength),
           birthday,
           birth_time: birthTime,
           calendar_type: calendarType,
