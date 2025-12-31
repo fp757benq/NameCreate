@@ -17,17 +17,74 @@ const API = `${BACKEND_URL}/api`;
 
 function Home() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, logout } = useAuth();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   
-  const [surname, setSurname] = useState('');
-  const [gender, setGender] = useState('male');
-  const [nameLength, setNameLength] = useState('2');
-  const [birthday, setBirthday] = useState('');
-  const [birthTime, setBirthTime] = useState('12:00');
-  const [calendarType, setCalendarType] = useState('solar');
-  const [nameType, setNameType] = useState('chinese');
+  // 從localStorage或navigation state恢復數據
+  const [surname, setSurname] = useState(() => {
+    const saved = localStorage.getItem('lastFormData');
+    if (saved) {
+      const data = JSON.parse(saved);
+      return data.surname || '';
+    }
+    return location.state?.formData?.surname || '';
+  });
+  
+  const [gender, setGender] = useState(() => {
+    const saved = localStorage.getItem('lastFormData');
+    if (saved) {
+      const data = JSON.parse(saved);
+      return data.gender || 'male';
+    }
+    return location.state?.formData?.gender || 'male';
+  });
+  
+  const [nameLength, setNameLength] = useState(() => {
+    const saved = localStorage.getItem('lastFormData');
+    if (saved) {
+      const data = JSON.parse(saved);
+      return data.nameLength || '2';
+    }
+    return location.state?.formData?.nameLength || '2';
+  });
+  
+  const [birthday, setBirthday] = useState(() => {
+    const saved = localStorage.getItem('lastFormData');
+    if (saved) {
+      const data = JSON.parse(saved);
+      return data.birthday || '';
+    }
+    return location.state?.formData?.birthday || '';
+  });
+  
+  const [birthTime, setBirthTime] = useState(() => {
+    const saved = localStorage.getItem('lastFormData');
+    if (saved) {
+      const data = JSON.parse(saved);
+      return data.birthTime || '12:00';
+    }
+    return location.state?.formData?.birthTime || '12:00';
+  });
+  
+  const [calendarType, setCalendarType] = useState(() => {
+    const saved = localStorage.getItem('lastFormData');
+    if (saved) {
+      const data = JSON.parse(saved);
+      return data.calendarType || 'solar';
+    }
+    return location.state?.formData?.calendarType || 'solar';
+  });
+  
+  const [nameType, setNameType] = useState(() => {
+    const saved = localStorage.getItem('lastFormData');
+    if (saved) {
+      const data = JSON.parse(saved);
+      return data.nameType || 'chinese';
+    }
+    return location.state?.formData?.nameType || 'chinese';
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
