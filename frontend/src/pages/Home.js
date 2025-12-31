@@ -155,7 +155,7 @@ function Home() {
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Surname */}
                 <div className="space-y-2">
-                  <Label htmlFor="surname">姓氏 (選填)</Label>
+                  <Label htmlFor="surname">姓氏 <span className="text-red-500">*</span></Label>
                   <Input
                     id="surname"
                     type="text"
@@ -163,10 +163,11 @@ function Home() {
                     value={surname}
                     onChange={(e) => setSurname(e.target.value)}
                     maxLength={2}
+                    required
                     data-testid="surname-input"
                   />
                   <p className="text-xs text-gray-500">
-                    💡 提供姓氏可以獲得更精確的名字搭配
+                    💡 姓氏為必填，AI將生成完整的姓名
                   </p>
                 </div>
 
