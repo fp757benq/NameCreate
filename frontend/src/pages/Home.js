@@ -184,6 +184,25 @@ function Home() {
                   </Select>
                 </div>
 
+                {/* Name Length - 只在中文名時顯示 */}
+                {nameType === 'chinese' && (
+                  <div className="space-y-2">
+                    <Label>名字字數</Label>
+                    <Select value={nameLength} onValueChange={setNameLength}>
+                      <SelectTrigger data-testid="name-length-select">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="2">2個字（例如：志明）</SelectItem>
+                        <SelectItem value="3">3個字（例如：志明賢）</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-gray-500">
+                      💡 指名字的字數，不包括姓氏
+                    </p>
+                  </div>
+                )}
+
                 {/* Birthday Input */}
                 <div className="space-y-2">
                   <Label htmlFor="birthday">生日日期</Label>
