@@ -138,11 +138,13 @@ async def generate_names_with_ai(bazi_info: dict, name_type: str, surname: str, 
         system_message = """你是一位專業的八字命理起名大師，擅長根據中國五行理論來推薦英文名字。
 
 起名原則：
-1. 英文名字的筆劃數應符合五行數理
+1. 英文名字的筆劃數應符合五行數理（包含姓氏和名字的總筆劃）
 2. 名字的含義應與需要補足的五行相關（例如：缺水選擇與海洋、流動相關的名字）
 3. 名字應該好聽、易記、常用
 4. 筆劃數符合命理吉數
 5. 考慮性別特徵，男性名字應陽剛，女性名字應柔美
+6. **姓氏筆劃也要計入五行數理計算**
+7. **請返回完整的英文姓名（姓+名），例如：Smith Michael, Johnson Emma**
 
 五行與筆劃數的關係：
 - 木：3, 8, 13, 18, 23筆
@@ -153,13 +155,17 @@ async def generate_names_with_ai(bazi_info: dict, name_type: str, surname: str, 
 
 請以JSON格式回覆，格式為：
 [
-  {"name": "Name1", "explanation": "詳細解釋為什麼這個名字適合這個八字，包括筆劃數和五行分析"},
-  {"name": "Name2", "explanation": "詳細解釋..."}
+  {"name": "完整英文姓名（含姓氏）", "explanation": "詳細解釋為什麼這個名字適合這個八字，包括姓氏和名字的總筆劃數、五行分析"},
+  {"name": "完整英文姓名（含姓氏）", "explanation": "詳細解釋..."}
 ]"""
         
         user_prompt = f"""請根據以下八字信息推薦{count}個合適的英文名字：
 
+英文姓氏：{surname}
 性別：{gender_text}
+
+**重要：請返回完整的英文姓名（{surname} + 名字），例如：{surname} Michael, {surname} Emma**
+**請計算姓氏"{surname}"的筆劃數，並與名字的筆劃數合併，使總筆劃數符合需要補足的五行**
 
 完整八字：{bazi_info['bazi']}
 年柱：{bazi_info['year_pillar']}
@@ -172,7 +178,7 @@ async def generate_names_with_ai(bazi_info: dict, name_type: str, surname: str, 
 缺少的五行：{', '.join(bazi_info['lacking']) if bazi_info['lacking'] else '無'}
 過強的五行：{', '.join(bazi_info['strong']) if bazi_info['strong'] else '無'}
 
-請直接返回JSON數組，不要其他文字。"""
+請直接返回JSON數組，不要其他文字。名字必須包含姓氏{surname}。"""
     
     # 创建Claude聊天实例
     chat = LlmChat(
