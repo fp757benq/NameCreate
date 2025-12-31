@@ -273,7 +273,7 @@ async def generate_names(name_request: NameRequest, request: Request, user: Opti
         # await db.ip_usage.insert_one(ip_dict)
     
     # 生成名字
-    names = await generate_names_with_ai(bazi_info, name_request.name_type, name_request.surname, name_request.gender, name_count)
+    names = await generate_names_with_ai(bazi_info, name_request.name_type, name_request.surname, name_request.gender, name_request.name_length, name_count)
     
     # 保存历史记录
     history = NameHistory(
@@ -284,6 +284,7 @@ async def generate_names(name_request: NameRequest, request: Request, user: Opti
         name_type=name_request.name_type,
         surname=name_request.surname,
         gender=name_request.gender,
+        name_length=name_request.name_length,
         bazi=bazi_info['bazi'],
         wuxing=json.dumps(bazi_info['wuxing_count'], ensure_ascii=False),
         names=names,
