@@ -89,7 +89,11 @@ async def generate_names_with_ai(bazi_info: dict, name_type: str, surname: str, 
     
     # 构建提示词
     if name_type == "chinese":
-        length_text = f"{name_length}個字" if name_length else "1-2個字"
+        # 修正字數邏輯：
+        # name_length=2 表示姓+1字名（例如：王明）
+        # name_length=3 表示姓+2字名（例如：王志明）
+        actual_name_chars = name_length - 1  # 實際名字字數
+        length_text = f"{actual_name_chars}個字"
         
         system_message = f"""你是一位專業的八字命理起名大師。你的任務是根據八字五行來推薦合適的中文名字。
 
@@ -101,7 +105,7 @@ async def generate_names_with_ai(bazi_info: dict, name_type: str, surname: str, 
 5. 考慮性別特徵，男性名字應陽剛，女性名字應柔美
 6. 名字要與姓氏搭配和諧
 7. **名字部分必須為{length_text}（不包括姓氏）**
-8. **請返回完整的姓名（姓+名），例如：王志明、李淑芬**
+8. **請返回完整的姓名（姓+名），例如：王明、李志明**
 
 請以JSON格式回覆，格式為：
 [
@@ -115,7 +119,8 @@ async def generate_names_with_ai(bazi_info: dict, name_type: str, surname: str, 
 性別：{gender_text}
 名字字數要求：{length_text}（不包括姓氏）
 
-**重要：請返回完整的姓名（{surname}+名字），例如：{surname}志明、{surname}淑芬**
+**重要：請返回完整的姓名（{surname}+{length_text}），總共{name_length}個字**
+**例如：如果是1個字的名，返回{surname}明；如果是2個字的名，返回{surname}志明**
 
 完整八字：{bazi_info['bazi']}
 年柱：{bazi_info['year_pillar']}
@@ -128,7 +133,7 @@ async def generate_names_with_ai(bazi_info: dict, name_type: str, surname: str, 
 缺少的五行：{', '.join(bazi_info['lacking']) if bazi_info['lacking'] else '無'}
 過強的五行：{', '.join(bazi_info['strong']) if bazi_info['strong'] else '無'}
 
-請直接返回JSON數組，不要其他文字。名字必須包含姓氏{surname}。"""
+請直接返回JSON數組，不要其他文字。名字必須包含姓氏{surname}，且名字部分為{length_text}。"""
     else:  # English names
         system_message = """你是一位專業的八字命理起名大師，擅長根據中國五行理論來推薦英文名字。
 
