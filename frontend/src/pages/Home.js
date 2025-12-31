@@ -86,6 +86,26 @@ function Home() {
     return location.state?.formData?.nameType || 'chinese';
   });
 
+  // 當組件掛載時，檢查並恢復localStorage數據
+  useEffect(() => {
+    const saved = localStorage.getItem('lastFormData');
+    if (saved) {
+      try {
+        const data = JSON.parse(saved);
+        console.log('恢復表單數據:', data);
+        if (data.surname) setSurname(data.surname);
+        if (data.gender) setGender(data.gender);
+        if (data.nameLength) setNameLength(data.nameLength);
+        if (data.birthday) setBirthday(data.birthday);
+        if (data.birthTime) setBirthTime(data.birthTime);
+        if (data.calendarType) setCalendarType(data.calendarType);
+        if (data.nameType) setNameType(data.nameType);
+      } catch (e) {
+        console.error('解析localStorage數據失敗:', e);
+      }
+    }
+  }, []);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     
