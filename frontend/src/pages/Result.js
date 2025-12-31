@@ -123,7 +123,7 @@ function Result() {
           <div className="flex gap-4 justify-center">
             <Button
               variant="outline"
-              onClick={() => navigate('/')}
+              onClick={handleGenerateMore}
               data-testid="generate-more-names"
             >
               再次起名
