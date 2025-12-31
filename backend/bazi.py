@@ -214,6 +214,10 @@ async def generate_names(name_request: NameRequest, request: Request, user: Opti
     """生成名字（免费或付费）"""
     db = await get_db()
     
+    # 驗證姓氏
+    if not name_request.surname or len(name_request.surname.strip()) == 0:
+        raise HTTPException(status_code=400, detail="請輸入姓氏")
+    
     # 解析生日
     try:
         birth_date = datetime.strptime(name_request.birthday, "%Y-%m-%d")
